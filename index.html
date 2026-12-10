@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Number Pluck - a colorful number logic puzzle. Pluck tiles so every row and column adds up to its target.">
+  <meta name="theme-color" content="#FFE66D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Number Pluck</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Floating background bubbles (pure CSS) -->
+  <div class="bubbles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div id="app">
+
+    <!-- ================= MENU SCREEN ================= -->
+    <section id="screen-menu" class="screen active">
+      <div class="logo" aria-label="Number Pluck">
+        <div class="logo-row">
+          <span class="lb c1">N</span><span class="lb c2">U</span><span class="lb c3">M</span><span class="lb c4">B</span><span class="lb c5">E</span><span class="lb c6">R</span>
+        </div>
+        <div class="logo-row">
+          <span class="lb c3">P</span><span class="lb c4">L</span><span class="lb c1">U</span><span class="lb c5 plucked-letter">C</span><span class="lb c2">K</span>
+        </div>
+      </div>
+      <p class="tagline">Pluck the numbers, hit the targets!</p>
+      <div class="menu-buttons">
+        <button class="btn btn-big btn-primary" id="btn-play"><span class="ico ico-play"></span>Play</button>
+        <button class="btn btn-secondary" id="btn-help">How to play</button>
+        <button class="btn btn-round btn-light" id="btn-sound-menu" aria-label="Toggle sound"><span class="ico ico-sound"></span></button>
+      </div>
+    </section>
+
+    <!-- ================= LEVEL SELECT SCREEN ================= -->
+    <section id="screen-levels" class="screen">
+      <header class="topbar">
+        <button class="btn btn-round btn-light" id="btn-levels-back" aria-label="Back"><span class="ico ico-back"></span></button>
+        <h2 class="screen-title">Choose a level</h2>
+        <div class="total-stars"><span class="star on"></span><span id="total-stars">0</span></div>
+      </header>
+      <nav class="mode-tabs" id="mode-tabs"></nav>
+      <div class="level-grid" id="level-grid"></div>
+    </section>
+
+    <!-- ================= GAME SCREEN ================= -->
+    <section id="screen-game" class="screen">
+      <header class="topbar">
+        <button class="btn btn-round btn-light" id="btn-game-back" aria-label="Levels"><span class="ico ico-grid"></span></button>
+        <div class="hud">
+          <div class="hud-chip" id="hud-level">Easy 1</div>
+          <div class="hud-chip hud-timer"><span class="ico ico-clock"></span><span id="hud-time">0:00</span></div>
+        </div>
+        <button class="btn btn-round btn-light" id="btn-sound-game" aria-label="Toggle sound"><span class="ico ico-sound"></span></button>
+      </header>
+
+      <div class="board-wrap" id="board-wrap">
+        <div class="board" id="board"></div>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Tap mode">
+        <button class="mode-btn active" id="mode-pluck"><span class="ico ico-pluck"></span>Pluck</button>
+        <button class="mode-btn" id="mode-keep"><span class="ico ico-keep"></span>Keep</button>
+      </div>
+
+      <!-- Tutorial coach bubble (shown only during the tutorial) -->
+      <div class="coach" id="coach">
+        <div class="mascot" aria-hidden="true"><i class="eye"></i><i class="eye"></i><i class="mouth"></i></div>
+        <div class="coach-body">
+          <p class="coach-text" id="coach-text"></p>
+          <div class="coach-foot">
+            <span class="coach-dots" id="coach-dots"></span>
+            <button class="coach-skip" id="coach-skip">Skip</button>
+            <button class="btn btn-primary coach-next" id="coach-next">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="toolbar">
+        <button class="tool" id="btn-undo"><span class="ico ico-undo"></span><span>Undo</span></button>
+        <button class="tool" id="btn-hint"><span class="ico ico-bulb"></span><span>Hint</span><b class="badge" id="hint-count">3</b></button>
+        <button class="tool" id="btn-reset"><span class="ico ico-reset"></span><span>Reset</span></button>
+      </footer>
+    </section>
+
+    <!-- ================= HOW TO PLAY OVERLAY ================= -->
+    <div class="overlay" id="overlay-help">
+      <div class="card">
+        <h2>How to play</h2>
+        <ol class="help-list">
+          <li>Every <b>row</b> and <b>column</b> has a <span class="pill pill-target">target</span> number.</li>
+          <li>Tap a tile to <b>pluck</b> it out of the board. Tap again to put it back.</li>
+          <li>Make the tiles that are left add up to the target in every row and column.</li>
+          <li>Use <b>Keep</b> mode (or right-click / long-press) to mark tiles you are sure must stay.</li>
+          <li>A target turns <span class="pill pill-ok">green</span> when its line is right. Solve them all to win!</li>
+        </ol>
+        <div class="help-example" aria-hidden="true">
+          <span class="ex-tile">3</span><span class="ex-tile ex-out">5</span><span class="ex-tile">4</span><span class="ex-eq">=</span><span class="ex-target">7</span>
+        </div>
+        <div class="help-buttons">
+          <button class="btn btn-secondary" id="btn-help-tutorial">Play tutorial</button>
+          <button class="btn btn-primary" id="btn-help-close">Got it!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= WIN OVERLAY ================= -->
+    <div class="overlay" id="overlay-win">
+      <div class="card card-win">
+        <div class="win-title">Awesome!</div>
+        <div class="win-stars" id="win-stars"><span class="star big"></span><span class="star big"></span><span class="star big"></span></div>
+        <div class="win-info">
+          <div><small>Time</small><b id="win-time">0:00</b></div>
+          <div><small>Hints</small><b id="win-hints">0</b></div>
+        </div>
+        <div class="win-buttons">
+          <button class="btn btn-round btn-light" id="btn-win-levels" aria-label="Levels"><span class="ico ico-grid"></span></button>
+          <button class="btn btn-round btn-light" id="btn-win-replay" aria-label="Replay"><span class="ico ico-reset"></span></button>
+          <button class="btn btn-primary" id="btn-win-next">Next <span class="ico ico-play"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <!-- Scripts: config first, then engine, then UI -->
+  <script src="js/config.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
